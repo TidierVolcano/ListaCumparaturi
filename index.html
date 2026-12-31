@@ -1602,10 +1602,15 @@ Raspunde DOAR cu acest JSON, fara alt text:
     window.togglePrices = function() { settings.showPrices = document.getElementById('pricesToggle').checked; renderCategories(); renderShoppingList(); saveSettings(); };
 
     // ==================== EXPORT/IMPORT ====================
-    window.exportData = function() {
-        const dataStr = JSON.stringify({lists, history:purchaseHistory, settings}, null, 2);
-        const url = URL.createObjectURL(new Blob([dataStr], {type:'application/json'}));
-        const link = document.createElement('a'); link.href = url; link.download = `lista-smart-backup-${Date.now()}.json`; link.click();
+    window.exportData = async function() {
+        const dataStr = JSON.stringify({lists, history:purchaseHistory, trips:shoppingTrips, settings}, null, 2);
+        const nume = `lista-smart-backup-${Date.now()}.json`;
+        const fisier = new File([dataStr], nume, {type:'application/json'});
+        if (/iPhone|iPad/.test(navigator.userAgent) && navigator.canShare?.({files:[fisier]})) {
+            try { await navigator.share({files:[fisier]}); return; } catch(e) { if (e.name === 'AbortError') return; }
+        }
+        const url = URL.createObjectURL(fisier);
+        const link = document.createElement('a'); link.href = url; link.download = nume; link.click();
     };
 
     window.importData = function() {
